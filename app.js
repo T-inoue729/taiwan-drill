@@ -24,9 +24,9 @@ const SECN={m:'🔤 発音（声調）',p:'📖 フレーズ',c:'💬 会話',r:
 
 function home(){stop();lastSec=null;const nm=Object.keys(st.miss).length;
  app.innerHTML=`<h1>台湾華語ゼロから<small>修学旅行で使うひとことを、聞いて・まねて・話せるように</small></h1>${tts&&voice()?'':'<p class="exp b" id="vw">中国語（台湾）の音声が見つかりません。端末の設定（テキスト読み上げ）で中国語（台湾）の音声を追加してください。</p>'}${dcard()}<div class="rv"><b>はじめての方へ</b><div class="row"><button class="play" data-st="1">① 声調表</button><button class="play" data-st="2">② ステージ1</button><button class="play" data-st="3">③ 今日の5問</button></div></div>
- <div class="menu"><button class="card" data-sec="m"><b>🔤 発音（声調）</b><span>声調表・声調の聞き取りクイズ</span></button><button class="card" data-sec="p"><b>📖 フレーズ</b><span>あいさつ〜長い文、数字と値段</span><em>${DATA.length}文</em></button><button class="card" data-sec="c"><b>💬 会話</b><span>場面別ロールプレイ・自分から話しかける</span><em>${SCENES.length}場面・${SPEAK.length}問</em></button><button class="card" data-sec="r"><b>🔁 復習</b><span>苦手な文の復習・記録</span><em>${nm?nm+'文が復習待ち':'苦手な文はありません'}</em></button></div>
+ <div class="menu"><button class="card" id="wd"><b>📚 ことば一覧（発音練習）</b><span>好きな言葉を選んで、聞く・声に出す・録音して聞き比べ</span><em>${DATA.length}語</em></button><button class="card" data-sec="m"><b>🔤 発音（声調）</b><span>声調表・声調の聞き取りクイズ</span></button><button class="card" data-sec="p"><b>📖 フレーズ</b><span>あいさつ〜長い文、数字と値段</span><em>${DATA.length}文</em></button><button class="card" data-sec="c"><b>💬 会話</b><span>場面別ロールプレイ・自分から話しかける</span><em>${SCENES.length}場面・${SPEAK.length}問</em></button><button class="card" data-sec="r"><b>🔁 復習</b><span>苦手な文の復習・記録</span><em>${nm?nm+'文が復習待ち':'苦手な文はありません'}</em></button></div>
  <p class="foot"><a href="#" id="cf">⚙ 設定（速度・カタカナ）</a>　<a href="#" id="tp">台湾華語のコツ</a></p>`;
- $('#dy').onclick=()=>daily();document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;if(k==='1'){lastSec='m';tchart()}else if(k==='2'){lastSec='p';run(1)}else daily()});document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>section(b.dataset.sec));
+ $('#dy').onclick=()=>daily();$('#wd').onclick=()=>WORDS.list();document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;if(k==='1'){lastSec='m';tchart()}else if(k==='2'){lastSec='p';run(1)}else daily()});document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>section(b.dataset.sec));
  $('#cf').onclick=e=>{e.preventDefault();settings()};
  $('#tp').onclick=e=>{e.preventDefault();app.innerHTML=`<div class="bar"><a href="#" id="bk">← ホーム</a><span>台湾華語のコツ</span></div><h1>台湾華語のコツ</h1>${TIPS.map(t=>`<div class="rv">${t}</div>`).join('')}`;$('#bk').onclick=e=>{e.preventDefault();home()}}}
 function settings(){const c=st.cfg;app.innerHTML=`<div class="bar"><a href="#" id="bk">← ホーム</a><span>設定</span></div><h1>⚙ 設定</h1><div class="set">音声の速度 <select id="rt">${[.6,.7,.8,.9,1].map(r=>`<option ${r==c.rate?'selected':''}>${r}</option>`).join('')}</select></div><div class="set"><label><input type="checkbox" id="ka" ${c.kana?'checked':''}> ピンイン・カタカナを表示</label></div><button class="card" id="tst"><b>音声テスト</b><span>你好 を再生します</span></button>${Common.backupUI()}<p class="foot">カタカナ読みは目安です。音声をよく聞いてまねしましょう。発音判定は音声認識を使います（端末により通信が必要）。</p>`;
@@ -170,5 +170,7 @@ function recClip(maxMs){return new Promise(async res=>{
  r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
  r.onstop=()=>{clearTimeout(tm);mic.getTracks().forEach(t=>t.stop());curRec=null;res({url:URL.createObjectURL(new Blob(ch,{type:r.mimeType||'audio/mp4'}))})};
  tm=setTimeout(()=>{if(r.state==='recording')r.stop()},maxMs);r.start()})}
+// ことば一覧（発音練習）：共通部品 Common.words
+const WORDS=Common.words({DATA,groups:STG.map(g=>[g[0],g[1]]),gid:d=>d.s,text:d=>d.k,read:d=>d.y,mean:d=>d.j,tip:d=>d.e,spk:d=>d.k,st:()=>st,save,say,listen,sim,rec:recClip,recStop:()=>{if(curRec){try{curRec.r.stop()}catch(e){}return true}return false},tok:()=>tok,stop,wait,rate:()=>st.cfg.rate,home:()=>home()});
 home();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
