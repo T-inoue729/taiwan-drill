@@ -6,11 +6,11 @@ function open(){stop();lastSec=null;
 <p>${D.tel.map(x=>`<a href="tel:${x[1]}" style="color:var(--ac);margin-right:16px">📞 ${x[0]} ${x[1]}</a>`).join('')}</p>${D.rows.map((e,i)=>`<button class="card" data-e="${i}"><b>${e[0]}</b><span lang="${TL}">${e[1]}</span></button>`).join('')}`;
  $('#bk').onclick=e=>{e.preventDefault();home()};
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>show(D.rows[+b.dataset.e]));scrollTo(0,0)}
-function show([ja,t,py,kana]){stop();
- app.innerHTML=`<div class="bar"><a href="#" id="bk">← 一覧</a><span>緊急フレーズ</span></div><p>${ja}</p><div class="ko" lang="${TL}" style="font-size:2rem">${t}</div>
+function show([ja,t,py,kana],back=open,title='緊急フレーズ'){stop();
+ app.innerHTML=`<div class="bar"><a href="#" id="bk">← 一覧</a><span>${title}</span></div><p>${ja}</p><div class="ko" lang="${TL}" style="font-size:2rem">${t}</div>
 ${py?`<div class="ka">${py}</div>`:''}${st.cfg.kana?`<div class="ka">${kana}</div>`:''}
 <button class="next" id="big">📱 相手に大きく見せる</button><button class="play" id="s1">▶ 聞く</button><button class="play" id="s2">▶ ゆっくり</button>`;
- $('#bk').onclick=e=>{e.preventDefault();open()};
+ $('#bk').onclick=e=>{e.preventDefault();back()};
  $('#s1').onclick=()=>say(t,st.cfg.rate);$('#s2').onclick=()=>say(t,.6);
  $('#big').onclick=()=>{const d=document.createElement('div');d.lang=TL;d.style.cssText='position:fixed;inset:0;z-index:20;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto;font-size:2.6rem;font-weight:700';d.textContent=t;d.onclick=()=>d.remove();hooks.push(()=>d.remove());document.body.appendChild(d)};scrollTo(0,0)}
-return{open}})();
+return{open,show}})();
